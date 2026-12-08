@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.plainspitch/plains-pitch",
+  "title": "Plains Pitch",
+  "description": "Plains youth soccer (KS, NE, OK, the Dakotas, Kansas City): club directory, leagues and guides.",
+  "version": "1.1.2",
+  "websiteUrl": "https://pitchnetwork.org/connect-your-ai/#pl",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://plainspitch.com/wp-json/pitch/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://plainspitch.com/apple-touch-icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "180x180"
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/Creed5252/wordpress-directory-mcp",
+    "source": "github",
+    "subfolder": "plugin/pn-agent-feed"
+  }
+}

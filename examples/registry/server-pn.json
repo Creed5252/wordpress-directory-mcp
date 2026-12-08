@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "org.pitchnetwork/pitch-network",
   "title": "The Pitch Network",
-  "description": "Youth soccer clubs across the western US: search 1,100+ clubs by area, tier, league and gender.",
-  "version": "1.1.2",
+  "description": "Youth soccer clubs in six US regions: search 1,300+ clubs by area, tier, league and gender.",
+  "version": "1.1.3",
   "websiteUrl": "https://pitchnetwork.org/connect-your-ai/",
   "remotes": [
     {

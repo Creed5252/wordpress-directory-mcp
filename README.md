@@ -2,7 +2,7 @@
 
 A read-only [Model Context Protocol](https://modelcontextprotocol.io) server that lets AI agents search a WordPress directory and read its published pages. It is built on the official WordPress.org [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) and the Abilities API in WordPress core, so it runs on ordinary WordPress hosting at no extra cost.
 
-It powers **The Pitch Network**, a family of independent youth soccer guides covering 1,100+ clubs across the western United States:
+It powers **The Pitch Network**, a family of independent youth soccer guides covering 1,300+ clubs in six US regions, from California to the Plains:
 
 | Server | URL |
 |---|---|
@@ -12,6 +12,7 @@ It powers **The Pitch Network**, a family of independent youth soccer guides cov
 | PNW Pitch | `https://pnwpitch.com/wp-json/pitch/mcp` |
 | Mountain West Pitch | `https://mountainwestpitch.com/wp-json/pitch/mcp` |
 | Southwest Pitch | `https://southwestpitch.com/wp-json/pitch/mcp` |
+| Plains Pitch | `https://plainspitch.com/wp-json/pitch/mcp` |
 
 How to connect an AI app: https://pitchnetwork.org/connect-your-ai/
 
@@ -41,7 +42,7 @@ Regional sites expose six tools: `find-clubs` (area, tier, league, gender, free 
 4. Create the agent account with no role: `wp user create pitch-agent-feed agent@example.com --role=subscriber && wp user remove-role pitch-agent-feed subscriber`
 5. Your server is at `https://<your-site>/wp-json/pitch/mcp`.
 
-The plugin reads club data from a site option (`<code>_clubs`, a JSON array) or, on SoCal Pitch, from the directory page's data block. Adapt `pn_feed_site()` and `pn_feed_clubs()` to your own data source. `tools/deploy_remote.sh` is the server-side install script used for the six live sites.
+The plugin reads club data from a site option (`<code>_clubs`, a JSON array) or, on SoCal Pitch, from the directory page's data block. Adapt `pn_feed_site()` and `pn_feed_clubs()` to your own data source. `tools/deploy_remote.sh` is the server-side install script used for the seven live sites. It is an admin-only deploy helper run over SSH by the site owner; it is not part of the plugin and the live server never executes it.
 
 Usage report: `wp pn-feed stats --days=7` prints sessions by app, calls by tool, and searches that returned nothing. `tools/mcp_usage_pull.py` collects that from several sites into one CSV.
 
