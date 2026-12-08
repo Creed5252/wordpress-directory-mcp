@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 (2026-12-08)
+- Plains Pitch (plainspitch.com: Kansas, Nebraska, Oklahoma, the Dakotas and the Kansas City metro) added as a regional site, to the network server's site list, the `about` network links, and `list-sites`.
+- Network server description now names all six regions instead of "the western United States".
+- Registry examples: `server-pl.json` added; `server-pn.json` description updated to 1,300+ clubs in six regions.
+
+## 1.2.0 (2026-11-25)
+- `pn_feed_extra_tools` filter so add-on plugins (Tournament Scout, Tryout Scout, Camp Scout) can append their tools to the server.
+- The network server also offers `search-guides`, `get-page` and `whats-new`.
+- Page text keeps link targets as "text (URL)" so agents can follow and cite them; excerpts drop them.
+
 ## 1.1.2 (2026-11-19)
 - Every tool input now has a plain description (what it matches, examples, defaults).
 - Registry listings carry an icon and a link to this repository.

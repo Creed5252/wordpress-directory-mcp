@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Pitch Network Agent Feed (MCP)
  * Description: Public, read-only MCP server for a Pitch Network site: youth soccer club directory plus published guides. Every answer links back to the site. Requires the MCP Adapter plugin.
- * Version: 1.1.1
+ * Version: 1.3.0
  * Author: Colin Reed
  * License: GPL-2.0-or-later
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PN_FEED_VERSION', '1.1.2' );
+define( 'PN_FEED_VERSION', '1.3.0' );
 
 /* Safety: the adapter's default server can run any ability for a logged-in user. Off. */
 add_filter( 'mcp_adapter_create_default_server', '__return_false' );
@@ -30,7 +30,8 @@ function pn_feed_site() {
 		'pnwpitch.com'          => array( 'code' => 'pnw', 'name' => 'PNW Pitch', 'area' => 'Washington, Oregon, Idaho and western Montana', 'source' => 'pnw_clubs', 'unit' => 'region' ),
 		'mountainwestpitch.com' => array( 'code' => 'mw', 'name' => 'Mountain West Pitch', 'area' => 'Colorado, Utah, Wyoming, northeast Nevada and south-central Montana', 'source' => 'mw_clubs', 'unit' => 'region' ),
 		'southwestpitch.com'    => array( 'code' => 'sw', 'name' => 'Southwest Pitch', 'area' => 'Arizona, New Mexico, southern Nevada and El Paso', 'source' => 'sw_clubs', 'unit' => 'region' ),
-		'pitchnetwork.org'      => array( 'code' => 'pn', 'name' => 'The Pitch Network', 'area' => 'the western United States: Southern and Northern California, the Pacific Northwest, the Mountain West and the Southwest', 'source' => 'network', 'unit' => 'region' ),
+		'plainspitch.com'       => array( 'code' => 'pl', 'name' => 'Plains Pitch', 'area' => 'Kansas, Nebraska, Oklahoma, the Dakotas and the Kansas City metro', 'source' => 'pl_clubs', 'unit' => 'region' ),
+		'pitchnetwork.org'      => array( 'code' => 'pn', 'name' => 'The Pitch Network', 'area' => 'Southern and Northern California, the Pacific Northwest, the Mountain West, the Southwest and the Plains', 'source' => 'network', 'unit' => 'region' ),
 	);
 	$cfg = $sites[ $host ] ?? array( 'code' => 'pn', 'name' => get_bloginfo( 'name' ), 'area' => '', 'source' => '', 'unit' => 'region' );
 	return $cfg;
@@ -215,6 +216,7 @@ function pn_feed_network_sites() {
 		'pnw' => array( 'name' => 'PNW Pitch', 'url' => 'https://pnwpitch.com' ),
 		'mw'  => array( 'name' => 'Mountain West Pitch', 'url' => 'https://mountainwestpitch.com' ),
 		'sw'  => array( 'name' => 'Southwest Pitch', 'url' => 'https://southwestpitch.com' ),
+		'pl'  => array( 'name' => 'Plains Pitch', 'url' => 'https://plainspitch.com' ),
 	);
 }
 
@@ -367,13 +369,19 @@ function pn_feed_text( $post ) {
 	$html = preg_replace( '#<li[^>]*>#i', "\n- ", $html );
 	$html = preg_replace( '#</(p|div|ul|ol|blockquote|table|tr)>#i', "\n\n", $html );
 	$html = preg_replace( '#<br\s*/?>#i', "\n", $html );
+	/* Keep link targets so an agent can follow and cite them: "text (https://...)". */
+	$html = preg_replace_callback( '#<a\s[^>]*href=(["\'])(https?://[^"\']+|/[^"\']*)\1[^>]*>(.*?)</a>#is', function ( $m ) {
+		$url  = 0 === strpos( $m[2], '/' ) ? home_url( $m[2] ) : $m[2];
+		$text = trim( wp_strip_all_tags( $m[3] ) );
+		return '' === $text ? '' : $text . ' (' . esc_url_raw( $url ) . ')';
+	}, $html );
 	$text = html_entity_decode( wp_strip_all_tags( $html, false ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	$text = preg_replace( "/[ \t]+/", ' ', $text );
 	return trim( preg_replace( "/\n\s*\n\s*\n+/", "\n\n", $text ) );
 }
 
 function pn_feed_summary( $post ) {
-	$excerpt = has_excerpt( $post ) ? $post->post_excerpt : wp_trim_words( preg_replace( '/^#+ |\n#+ |\n- /m', ' ', pn_feed_text( $post ) ), 40, '…' );
+	$excerpt = has_excerpt( $post ) ? $post->post_excerpt : wp_trim_words( preg_replace( array( '/^#+ |\n#+ |\n- /m', '/ \(https?:[^)\s]+\)/' ), array( ' ', '' ), pn_feed_text( $post ) ), 40, '…' );
 	return array(
 		'title'     => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
 		'url'       => pn_feed_url( get_permalink( $post ) ),
@@ -623,6 +631,7 @@ add_action( 'wp_abilities_api_init', function () {
 						'PNW Pitch'           => 'https://pnwpitch.com/',
 						'Mountain West Pitch' => 'https://mountainwestpitch.com/',
 						'Southwest Pitch'     => 'https://southwestpitch.com/',
+						'Plains Pitch'        => 'https://plainspitch.com/',
 					),
 				),
 				'how_to_cite' => '"<page title>," ' . $cfg['name'] . ', <page URL>.',
@@ -645,6 +654,7 @@ add_action( 'wp_abilities_api_init', function () {
 				'PNW Pitch'           => 'Washington, Oregon, Idaho and western Montana',
 				'Mountain West Pitch' => 'Colorado, Utah, Wyoming, northeast Nevada and south-central Montana',
 				'Southwest Pitch'     => 'Arizona, New Mexico, southern Nevada and El Paso',
+				'Plains Pitch'        => 'Kansas, Nebraska, Oklahoma, the Dakotas and the Kansas City metro',
 			);
 			$out = array();
 			foreach ( pn_feed_network_sites() as $site ) {
@@ -699,9 +709,13 @@ add_action( 'mcp_adapter_init', function ( $adapter ) {
 		array( \WP\MCP\Transport\HttpTransport::class ),
 		\WP\MCP\Infrastructure\ErrorHandling\ErrorLogMcpErrorHandler::class,
 		\WP\MCP\Infrastructure\Observability\NullMcpObservabilityHandler::class,
-		'network' === $cfg['source']
-			? array( 'pitch/find-clubs', 'pitch/list-areas', 'pitch/list-sites', 'pitch/about' )
-			: array( 'pitch/find-clubs', 'pitch/list-areas', 'pitch/search-guides', 'pitch/get-page', 'pitch/whats-new', 'pitch/about' ),
+		/* Tournament Scout (pn-scout) and any other add-on append their tools through pn_feed_extra_tools. */
+		apply_filters(
+			'pn_feed_extra_tools',
+			'network' === $cfg['source']
+				? array( 'pitch/find-clubs', 'pitch/list-areas', 'pitch/list-sites', 'pitch/search-guides', 'pitch/get-page', 'pitch/whats-new', 'pitch/about' )
+				: array( 'pitch/find-clubs', 'pitch/list-areas', 'pitch/search-guides', 'pitch/get-page', 'pitch/whats-new', 'pitch/about' )
+		),
 		array(),
 		array(),
 		'pn_feed_transport_permission'
